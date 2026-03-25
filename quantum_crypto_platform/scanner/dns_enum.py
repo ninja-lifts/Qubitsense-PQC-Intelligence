@@ -6,12 +6,22 @@ Provides brute-force subdomain discovery and DNS record mining.
 import socket
 
 
-# Common subdomain prefixes for brute-force enumeration.
+# Exhaustive common subdomain prefixes for brute-force enumeration.
 WORDLIST = [
-    "www", "api", "mail", "login", "vpn",
-    "portal", "admin", "dev", "test", "staging",
-    "beta", "app", "ftp", "smtp", "pop",
-    "imap", "ns1", "ns2", "mx", "webmail",
+    "www", "api", "mail", "login", "vpn", "portal", "admin", "dev", 
+    "test", "staging", "beta", "app", "ftp", "smtp", "pop", "imap", 
+    "ns1", "ns2", "mx", "webmail", "blog", "shop", "store", "secure",
+    "web", "cdn", "cloud", "m", "mobile", "owa", "autodiscover",
+    "remote", "support", "help", "docs", "developer", "git", "gitlab",
+    "github", "jira", "confluence", "wiki", "sso", "auth", "idp",
+    "dashboard", "metrics", "grafana", "prometheus", "elasticsearch",
+    "kibana", "splunk", "api-dev", "api-staging", "api-prod", "v1", "v2",
+    "stage", "qa", "uat", "demo", "sandbox", "stg", "prod", "production",
+    "intranet", "partner", "partners", "corp", "internal", "gateway",
+    "proxy", "cdn1", "cdn2", "assets", "static", "media", "images",
+    "en", "fr", "de", "es", "ru", "cn", "jp", "us", "uk", "eu", "asia",
+    "manage", "billing", "pay", "checkout", "cart", "account", "profile",
+    "crm", "erp", "hr", "billing", "admin-panel", "cpanel", "whm", "db"
 ]
 
 

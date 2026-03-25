@@ -158,9 +158,21 @@ def init_db() -> None:
                 domain      TEXT    NOT NULL,
                 status      TEXT    NOT NULL DEFAULT 'queued',
                 monitored   INTEGER NOT NULL DEFAULT 0,
+                note        TEXT,
                 created_at  TEXT    NOT NULL,
                 FOREIGN KEY (user_id) REFERENCES users(id),
                 FOREIGN KEY (scan_id) REFERENCES scans(id)
+            );
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS scan_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                scan_id INTEGER NOT NULL,
+                message TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (scan_id) REFERENCES scans(id) ON DELETE CASCADE
             );
             """
         )

@@ -1,6 +1,6 @@
 /**
  * Risk Chart component.
- * Renders a Chart.js doughnut chart showing quantum risk distribution.
+ * Renders a Chart.js doughnut chart showing quantum risk distribution (PQC Posture).
  */
 
 class RiskChart {
@@ -9,12 +9,15 @@ class RiskChart {
      * @param {Array}  quantumResults — array from GET /scan/{id}/quantum-risk
      */
     static render(canvasId, quantumResults) {
-        const counts = { 'Quantum Vulnerable': 0, 'Transitioning': 0, 'Quantum Safe': 0 };
+        const counts = { 'Legacy': 0, 'Standard': 0, 'Elite-PQC': 0 };
 
         quantumResults.forEach((r) => {
-            const label = r.risk_label || 'Quantum Vulnerable';
-            if (counts[label] !== undefined) counts[label]++;
-            else counts['Quantum Vulnerable']++;
+            const score = r.risk_score || 0;
+            const rating = (100 - score) * 10;
+            
+            if (rating < 400) counts['Legacy']++;
+            else if (rating >= 700) counts['Elite-PQC']++;
+            else counts['Standard']++;
         });
 
         const ctx = document.getElementById(canvasId).getContext('2d');
@@ -22,10 +25,10 @@ class RiskChart {
         return new Chart(ctx, {
             type: 'doughnut',
             data: {
-                labels: ['Quantum Vulnerable', 'Transitioning', 'Quantum Safe'],
+                labels: ['Legacy (High Exposure)', 'Standard (Transitional)', 'Elite-PQC (Safe)'],
                 datasets: [
                     {
-                        data: [counts['Quantum Vulnerable'], counts['Transitioning'], counts['Quantum Safe']],
+                        data: [counts['Legacy'], counts['Standard'], counts['Elite-PQC']],
                         backgroundColor: [
                             'rgba(248, 113, 113, 0.85)',
                             'rgba(251, 191, 36, 0.85)',

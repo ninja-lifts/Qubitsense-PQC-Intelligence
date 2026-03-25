@@ -11,73 +11,29 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
-            cyber: {
-              bg: '#0a0e1a',
-              card: 'rgba(15, 23, 42, 0.75)',
-              border: 'rgba(99, 102, 241, 0.25)',
-              accent: '#818cf8',
-              bright: '#a5b4fc',
-              glow: 'rgba(129, 140, 248, 0.35)',
-              neon: '#00f0ff',
-            },
+            white: '#1e293b', // Map text-white to dark charcoal
+            slate: { 50: '#0f172a', 100: '#1e293b', 300: '#334155', 400: '#475569', 500: '#64748b', 600: '#94a3b8', 700: '#cbd5e1', 800: '#f1f5f9', 900: '#ffffff', 950: '#f8fafc' },
+            indigo: { 300: '#be123c', 400: '#e11d48', 500: '#a80024', 600: '#88001b' },
+            amber: { 400: '#f59e0b', 500: '#d97706' }
           },
         },
       },
     };
   </script>
-  <!-- html5-qrcode -->
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <!-- QuaggaJS -->
-  <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.4/dist/quagga.min.js"></script>
-  <!-- Components -->
-  <script src="/components/qr_scanner.js"></script>
-  <script src="/components/barcode_scanner.js"></script>
+  <link rel="stylesheet" href="/components/pnb-theme.css">
   <style>
     body {
-      background: #0a0e1a;
-    }
-
-    /* Animated gradient bg */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(99, 102, 241, 0.15), transparent),
-        radial-gradient(ellipse 60% 50% at 80% 100%, rgba(0, 240, 255, 0.06), transparent),
-        radial-gradient(ellipse 50% 40% at 10% 60%, rgba(244, 114, 182, 0.06), transparent);
-      z-index: 0;
-      animation: bgShift 12s ease-in-out infinite alternate;
-    }
-
-    @keyframes bgShift {
-      0% {
-        opacity: .7;
-        transform: scale(1);
-      }
-
-      100% {
-        opacity: 1;
-        transform: scale(1.08);
-      }
-    }
-
-    /* Grid overlay */
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(99, 102, 241, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
-      background-size: 48px 48px;
-      z-index: 0;
-      pointer-events: none;
+      background-color: #f1f5f9;
+      background-image: url('/components/pnb_bg.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #334155;
     }
 
     .glow-border {
@@ -185,7 +141,7 @@
   </style>
 </head>
 
-<body class="dark font-sans text-slate-200 min-h-screen flex flex-col items-center justify-center overflow-x-hidden">
+<body class="font-sans text-slate-800 min-h-screen flex flex-col items-center justify-center overflow-x-hidden">
 
   <!-- Navigation -->
   <nav class="fixed top-0 left-0 w-full p-6 flex justify-between items-center z-50">
@@ -204,18 +160,21 @@
     <div class="bg-slate-900/75 backdrop-blur-xl border border-indigo-500/25 rounded-2xl p-10 glow-border">
 
       <!-- Logo -->
-      <div class="flex items-center gap-3 mb-2">
-        <div
-          class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-400 to-indigo-600 grid place-items-center text-xl shadow-lg shadow-indigo-500/30">
-          🛡️
+      <div class="flex items-center justify-center mb-6">
+        <div class="flex items-center gap-3">
+          <span class="text-4xl drop-shadow-md">🏦</span>
+          <div class="flex flex-col text-left">
+            <h1 class="text-2xl font-extrabold tracking-tight text-[#a80024]">
+              Punjab National Bank
+            </h1>
+            <h2 class="text-sm font-semibold tracking-widest uppercase text-amber-500">
+              Enterprise PQC Gateway
+            </h2>
+          </div>
         </div>
-        <h1
-          class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-300 to-indigo-400 bg-clip-text text-transparent">
-          Quantum Crypto Intelligence
-        </h1>
       </div>
-      <p class="text-sm text-slate-400 mb-8 leading-relaxed">
-        Analyze any domain for quantum cryptographic risk and
+      <p class="text-sm text-slate-400 mb-8 leading-relaxed text-center font-medium">
+        Securely evaluate domain infrastructure for post-quantum cryptographic risk and
         <strong class="text-slate-300">Harvest&nbsp;Now,&nbsp;Decrypt&nbsp;Later</strong> exposure.
       </p>
 
@@ -244,25 +203,15 @@
         <div class="flex-1 h-px bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent"></div>
       </div>
 
-      <!-- Method 2 & 3: QR / Barcode -->
-      <div class="grid grid-cols-2 gap-4">
-        <button id="qrBtn" class="flex flex-col items-center gap-2 py-5 rounded-xl
-                       bg-slate-800/50 border border-indigo-500/20
-                       hover:border-indigo-400/50 hover:bg-slate-800/80
-                       transition group cursor-pointer">
-          <span class="text-3xl group-hover:scale-110 transition-transform">📱</span>
-          <span class="text-sm font-semibold text-slate-300">Scan QR Code</span>
-          <span class="text-[10px] text-slate-500">Open camera</span>
-        </button>
-
-        <button id="barcodeBtn" class="flex flex-col items-center gap-2 py-5 rounded-xl
-                       bg-slate-800/50 border border-indigo-500/20
-                       hover:border-indigo-400/50 hover:bg-slate-800/80
-                       transition group cursor-pointer">
-          <span class="text-3xl group-hover:scale-110 transition-transform">🔖</span>
-          <span class="text-sm font-semibold text-slate-300">Scan Barcode</span>
-          <span class="text-[10px] text-slate-500">Open camera</span>
-        </button>
+      <!-- Method 2: Document Upload -->
+      <div class="relative w-full rounded-xl border border-dashed border-indigo-500/40 bg-slate-800/30 hover:bg-slate-800/60 transition p-6 text-center group cursor-pointer" id="uploadZone">
+          <input type="file" id="fileUpload" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*,application/pdf" />
+          <div class="text-4xl mb-2 group-hover:-translate-y-1 transition transform duration-300">📄</div>
+          <h3 class="text-sm font-semibold text-slate-300 mb-1">Upload QR / Barcode Document</h3>
+          <p class="text-[10px] text-slate-500">Supports PNG, JPG, and PDF</p>
+          <div id="uploadLoader" class="hidden mt-3 text-sm text-indigo-400 font-medium tracking-wide">
+             <span class="spinner-sm"></span> Extracting URL...
+          </div>
       </div>
 
       <!-- Result / Error -->
@@ -270,31 +219,9 @@
     </div>
   </div>
 
-  <p class="relative z-10 mt-6 text-[11px] text-slate-500/50">Quantum Crypto Intelligence Platform v0.2</p>
+  <p class="relative z-10 mt-6 text-[11px] text-slate-500/50 uppercase font-bold tracking-wider">Punjab National Bank - Enterprise Security Gateway v0.2</p>
 
-  <!-- ---- QR Scanner Modal ---- -->
-  <div id="qrModal" class="scanner-modal">
-    <div class="scanner-box">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-base font-bold text-indigo-300">📱 QR Code Scanner</h2>
-        <button id="qrClose" class="text-slate-400 hover:text-white text-xl transition">&times;</button>
-      </div>
-      <div id="qr-reader"></div>
-      <p class="text-xs text-slate-500 mt-3 text-center">Point camera at a QR code containing a URL</p>
-    </div>
-  </div>
 
-  <!-- ---- Barcode Scanner Modal ---- -->
-  <div id="barcodeModal" class="scanner-modal">
-    <div class="scanner-box">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-base font-bold text-indigo-300">🔖 Barcode Scanner</h2>
-        <button id="barcodeClose" class="text-slate-400 hover:text-white text-xl transition">&times;</button>
-      </div>
-      <div id="barcode-reader"></div>
-      <p class="text-xs text-slate-500 mt-3 text-center">Point camera at a barcode containing a domain</p>
-    </div>
-  </div>
 
   <script>
     /* ── Elements ──────────────────────────────────────── */
@@ -303,13 +230,8 @@
     const btn = document.getElementById('scanBtn');
     const resultEl = document.getElementById('result');
 
-    const qrBtn = document.getElementById('qrBtn');
-    const barcodeBtn = document.getElementById('barcodeBtn');
-    const qrModal = document.getElementById('qrModal');
-    const barcodeModal = document.getElementById('barcodeModal');
-
-    let qrScanner = null;
-    let barcodeScanner = null;
+    const uploadInput = document.getElementById('fileUpload');
+    const uploadLoader = document.getElementById('uploadLoader');
 
     /* ── Submit a domain to the API ───────────────────── */
     async function submitScan(target) {
@@ -361,46 +283,38 @@
       if (target) submitScan(target);
     });
 
-    /* ── QR Scanner ───────────────────────────────────── */
-    qrBtn.addEventListener('click', async () => {
-      qrModal.classList.add('active');
-      qrScanner = new QRScanner('qr-reader', (domain) => {
-        qrModal.classList.remove('active');
-        input.value = domain;
-        submitScan(domain);
-      });
+    /* ── Document Upload Scanner ──────────────────────── */
+    uploadInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      uploadLoader.classList.remove('hidden');
+      const formData = new FormData();
+      formData.append('file', file);
+
       try {
-        await qrScanner.start();
+        const res = await fetch('/scan/upload', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.detail || 'Failed to extract QR Code format from document.');
+        }
+
+        const data = await res.json();
+        const extractedUrl = data.url;
+        
+        input.value = extractedUrl;
+        submitScan(extractedUrl);
       } catch (err) {
-        alert('Camera access denied or not available: ' + err.message);
-        qrModal.classList.remove('active');
+        resultEl.textContent = `Upload Error: ${err.message}`;
+        resultEl.className = 'mt-6 block rounded-xl p-4 text-sm bg-red-500/10 border border-red-500/30 text-red-400';
+      } finally {
+        uploadLoader.classList.add('hidden');
+        uploadInput.value = ''; 
       }
-    });
-
-    document.getElementById('qrClose').addEventListener('click', () => {
-      if (qrScanner) qrScanner.stop();
-      qrModal.classList.remove('active');
-    });
-
-    /* ── Barcode Scanner ──────────────────────────────── */
-    barcodeBtn.addEventListener('click', async () => {
-      barcodeModal.classList.add('active');
-      barcodeScanner = new BarcodeScanner('barcode-reader', (domain) => {
-        barcodeModal.classList.remove('active');
-        input.value = domain;
-        submitScan(domain);
-      });
-      try {
-        await barcodeScanner.start();
-      } catch (err) {
-        alert('Camera access denied or not available: ' + err.message);
-        barcodeModal.classList.remove('active');
-      }
-    });
-
-    document.getElementById('barcodeClose').addEventListener('click', () => {
-      if (barcodeScanner) barcodeScanner.stop();
-      barcodeModal.classList.remove('active');
     });
 
     /* ── Auth UI State ────────────────────────────────── */

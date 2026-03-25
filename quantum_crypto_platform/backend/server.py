@@ -14,11 +14,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Query, Header
+from fastapi import FastAPI, HTTPException, Query, Header, UploadFile, File
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 import uvicorn
 from datetime import datetime, timezone
+from upload_parser import parse_upload_for_urls
 
 from database import init_db, get_connection
 from models import (
@@ -592,6 +594,27 @@ async def get_scan_report(scan_id: int):
         "algorithm_analysis": [dict(r) for r in algo],
     })
 
+@app.post("/scan/upload")
+async def handle_document_upload(file: UploadFile = File(...)):
+    """Accepts an image or PDF containing a QR/Barcode, decodes it, and returns the target URL."""
+    contents = await file.read()
+    urls = parse_upload_for_urls(file.filename, contents)
+    if not urls:
+        raise HTTPException(status_code=400, detail="No QR/Barcode found in document.")
+    return JSONResponse({"url": urls[0]})
+
+@app.get("/scan/{scan_id}/logs")
+async def get_scan_logs(scan_id: int):
+    """Retrieve the real-time execution logs for a specific scan job."""
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            "SELECT message, created_at FROM scan_logs WHERE scan_id = ? ORDER BY id ASC;",
+            (scan_id,),
+        ).fetchall()
+        return [{"message": r["message"], "created_at": r["created_at"]} for r in rows]
+    finally:
+        conn.close()
 
 @app.get("/intelligence/registry")
 async def get_intelligence_registry():
@@ -658,7 +681,7 @@ async def get_user_scans(authorization: str = Header(None)):
     try:
         rows = conn.execute(
             """
-            SELECT us.scan_id, us.domain, us.status, us.monitored, us.created_at,
+            SELECT us.scan_id, us.domain, us.status, us.monitored, us.note, us.created_at,
                    s.status as scan_status
             FROM user_scans us
             LEFT JOIN scans s ON s.id = us.scan_id
@@ -676,6 +699,7 @@ async def get_user_scans(authorization: str = Header(None)):
                 "domain": r["domain"],
                 "status": r["scan_status"] or r["status"],
                 "monitored": bool(r["monitored"]),
+                "note": r["note"] or "",
                 "created_at": r["created_at"],
                 "risk_score": 0
             }
@@ -751,10 +775,64 @@ async def toggle_monitor_domain(
         "monitored": bool(updated["cnt"]),
     })
 
+class NoteUpdate(BaseModel):
+    note: str
+
+@app.post("/scan/{scan_id}/note")
+async def update_scan_note(
+    scan_id: int,
+    request: NoteUpdate,
+    authorization: str = Header(None)
+):
+    """Update a custom note for a specific scan."""
+    user = get_current_user(authorization)
+    user_id = user["sub"]
+
+    conn = get_connection()
+    try:
+        conn.execute(
+            "UPDATE user_scans SET note = ? WHERE user_id = ? AND scan_id = ?;",
+            (request.note, user_id, scan_id),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return JSONResponse({"status": "success"})
+
 
 # ---------------------------------------------------------------------------
 # Run
 # ---------------------------------------------------------------------------
+
+@app.delete("/scan/{scan_id}")
+async def delete_scan(scan_id: int, authorization: str = Header(None)):
+    """Delete a scan permanently."""
+    user = get_current_user(authorization)
+    user_id = user["sub"]
+
+    conn = get_connection()
+    try:
+        scan = conn.execute(
+            "SELECT id FROM user_scans WHERE scan_id = ? AND user_id = ?;",
+            (scan_id, user_id),
+        ).fetchone()
+        if not scan:
+            raise HTTPException(status_code=404, detail="Scan not found or not owned by user")
+
+        conn.execute("DELETE FROM algorithm_analysis WHERE scan_id = ?;", (scan_id,))
+        conn.execute("DELETE FROM hndl_results WHERE scan_id = ?;", (scan_id,))
+        conn.execute("DELETE FROM tls_results WHERE scan_id = ?;", (scan_id,))
+        conn.execute("DELETE FROM discovered_assets WHERE scan_id = ?;", (scan_id,))
+        conn.execute("DELETE FROM scan_results WHERE scan_id = ?;", (scan_id,))
+        conn.execute("DELETE FROM user_scans WHERE scan_id = ?;", (scan_id,))
+        conn.execute("DELETE FROM scan_cache WHERE scan_id = ?;", (scan_id,))
+        conn.execute("DELETE FROM scans WHERE id = ?;", (scan_id,))
+        conn.commit()
+    finally:
+        conn.close()
+
+    return JSONResponse({"status": "deleted", "scan_id": scan_id})
 
 if __name__ == "__main__":
     uvicorn.run(

@@ -7,6 +7,8 @@ to discover all assets associated with a domain.
 import os
 import sys
 import socket
+import json
+import urllib.request
 from datetime import datetime, timezone
 
 # Ensure backend and scanner packages are importable.
@@ -47,6 +49,11 @@ def discover_assets(domain: str) -> list[str]:
     print(f"  [discovery] CT logs returned {len(ct_hosts)} hosts")
     all_hosts.update(ct_hosts)
 
+    print(f"  [discovery] Running AlienVault OTX lookup for {domain}...")
+    av_hosts = discover_from_alienvault(domain)
+    print(f"  [discovery] AlienVault OTX returned {len(av_hosts)} hosts")
+    all_hosts.update(av_hosts)
+
     print(f"  [discovery] Running DNS brute force for {domain}...")
     dns_hosts = dns_bruteforce(domain)
     print(f"  [discovery] DNS brute force found {len(dns_hosts)} hosts")
@@ -66,6 +73,23 @@ def resolve_ip(hostname: str) -> str:
         return socket.gethostbyname(hostname)
     except Exception:
         return ""
+
+
+def discover_from_alienvault(domain: str) -> list[str]:
+    """Query AlienVault OTX passive DNS API for subdomain enumeration."""
+    hosts = set()
+    url = f"https://otx.alienvault.com/api/v1/indicators/domain/{domain}/passive_dns"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "QuantumCryptoPlatform/0.1"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode())
+            for entry in data.get("passive_dns", []):
+                host = entry.get("hostname", "").strip().lower()
+                if host and not host.startswith("*") and host.endswith(domain):
+                    hosts.add(host)
+    except Exception as exc:
+        print(f"  [discovery] Warning: AlienVault query failed: {exc}")
+    return sorted(hosts)[:2000]
 
 
 def store_asset(scan_id: int, hostname: str, ip_address: str, method: str) -> int:
